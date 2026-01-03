@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Compositor Musical</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, textarea, select { margin: 10px 0; padding: 10px; width: 100%; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        #suggestions, #harmony { margin-top: 20px; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Compositor Musical Interativo</h1>
+    
+    <h2>1. Insira a Letra da Música</h2>
+    <textarea id="lyrics" placeholder="Digite a letra aqui..." rows="6"></textarea>
+    <select id="instrument">
+        <option value="piano">Piano</option>
+        <option value="guitar">Guitarra</option>
+        <option value="bass">Baixo</option>
+    </select>
+    <button onclick="suggestChords()">Gerar Sugestões de Acordes</button>
+    <div id="suggestions"></div>
+    
+    <h2>2. Descreva Como a Música Deve Soar</h2>
+    <textarea id="melodyDesc" placeholder="Ex.: Uma melodia feliz em dó maior, como uma canção pop..." rows="3"></textarea>
+    <button onclick="suggestHarmony()">Sugerir Harmonia</button>
+    <div id="harmony"></div>
+    
+    <h2>3. Toque Acordes</h2>
+    <input id="chordInput" placeholder="Ex.: C4 (dó maior), Am (lá menor)">
+    <button onclick="playChord()">Tocar Acorde</button>
+    
+    <script>
+        // Função de sugerir acordes baseada na letra completa
+        function suggestChords() {
+            const lyrics = document.getElementById('lyrics').value.toLowerCase();
+            const instrument = document.getElementById('instrument').value;
+            let suggestions = [];
+
+            const positiveWords = ['amor', 'feliz', 'alegre', 'coração'];
+            const negativeWords = ['triste', 'dor', 'choro', 'solidão'];
+            const energeticWords = ['rock', 'energia', 'rápido', 'dança'];
+
+            let added = false;
+
+            positiveWords.forEach(word => {
+                if (lyrics.includes(word)) {
+                    suggestions.push('C (Dó maior) - Para um tom alegre');
+                    added = true;
+                }
+            });
+
+            negativeWords.forEach(word => {
+                if (lyrics.includes(word)) {
+                    suggestions.push('Am (Lá menor) - Para um tom melancólico');
+                    added = true;
+                }
+            });
+
+            energeticWords.forEach(word => {
+                if (lyrics.includes(word)) {
+                    suggestions.push('E (Mi maior) - Para energia');
+                    added = true;
+                }
+            });
+
+            if (!added) {
+                suggestions.push('Sugestão neutra: C-G-Am-F - Tente experimentar diferentes acordes!');
+            }
+
+            document.getElementById('suggestions').innerHTML = 
+                `<p>Sugestões para ${instrument}:</p><ul>${suggestions.map(s => `<li>${s}</li>`).join('')}</ul>`;
+        }
+
+        // Função de sugerir harmonia baseada na descrição ou letra
+        function suggestHarmony() {
+            const desc = document.getElementById('melodyDesc').value.toLowerCase();
+            const lyrics = document.getElementById('lyrics').value.toLowerCase();
+            let harmony = 'Harmonia sugerida: ';
+
+            if (desc.includes('feliz') || desc.includes('pop') || lyrics.includes('amor') || lyrics.includes('feliz')) {
+                harmony += 'Progressão I-IV-V (ex.: C-F-G) em dó maior.';
+            } else if (desc.includes('triste') || desc.includes('balada') || lyrics.includes('triste') || lyrics.includes('dor')) {
+                harmony += 'Progressão i-iv-v (ex.: Am-F-Dm) em lá menor.';
+            } else {
+                harmony += 'Tente uma progressão básica como C-G-Am-F.';
+            }
+
+            document.getElementById('harmony').innerHTML = `<p>${harmony}</p>`;
+        }
+
+        // Função para tocar acordes
+        async function playChord() {
+            await Tone.start();
+            const chord = document.getElementById('chordInput').value;
+            const synth = new Tone.Synth().toDestination();
+
+            const chords = {
+                'C': ['C4', 'E4', 'G4'],
+                'Am': ['A3', 'C4', 'E4'],
+                'E': ['E4', 'G#4', 'B4'],
+            };
+
+            if (chords[chord]) {
+                synth.triggerAttackRelease(chords[chord], '2n');
+            } else {
+                alert('Acorde não reconhecido. Tente C, Am ou E.');
+            }
+        }
+    </script>
+</body>
+</html>
